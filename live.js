@@ -5,7 +5,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e)
 const mmss=s=>Math.floor(s/60)+' min '+String(Math.floor(s%60)).padStart(2,'0')+' s';
 const INFO=[{n:'Survey the site',time:'7:30',tool:'Drone survey'},{n:'Find the clashes',time:'9:30',tool:'BIM model'},{n:'Run the 4D plan',time:'12:00',tool:'4D plan'},{n:'Follow the thread',time:'15:30',tool:'Digital thread'},{n:'Keep the crew safe',time:'18:30',tool:'AI camera'}];
 const Live=(()=>{
-const RELAYS=window.__relays||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],ROOT='smart-site-challenge-vkr-9f3c/',HOST=location.hash=='#host';
+const RELAYS=window.__relays||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],ROOT='smart-site-challenge-vkr-9f3c/',HOST=location.hash=='#host'||/\/host(\/|\/index\.html)?$/.test(location.pathname);
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,'0')).join('');
 const BAD=/(fuck|shit|bitch|cunt|nigg|rape|porn|madarch|bhench|behench|gandu|bhosd|randi)/i;
 const links=[];const send=(t,o)=>links.forEach(c=>c.publish(ROOT+t,o==null?'':JSON.stringify(o),{qos:1,retain:true}));
@@ -46,7 +46,7 @@ const phone=()=>{open(['h'],(t,o,kept)=>{if(t!='h'||typeof o.g!='string'||!Array
 let H=null;const T=new Map();let dirty=0,kicks=new Set();
 const rows=()=>rank([...T.values()].map(t=>({i:t.i,t:t.t,p:t.s.reduce((a,b)=>a+b,0),c:t.c,l:t.s.length,s:t.s})));
 const cast=()=>{H.q++;H.at=Date.now();store.set('ssc-host',{...H,T:[...T.values()]});send('h',{g:H.g,b:H.b,q:H.q,at:H.at,ph:H.ph,k:[...kicks],r:rows().map(({s,...r})=>r)})};
-const url=location.origin+location.pathname;
+const url=location.origin+location.pathname.replace(/(host\/?)?(index\.html)?$/,'');
 const lobby=()=>{Game.host('lobby');const q=qrcode(0,'M');q.addData(url);q.make();$('stagebox').innerHTML=`<div class="wait"><div class="scan"><b>Scan to join</b><div role="img" aria-label="QR code to join">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><span>${esc(url.replace(/^https?:\/\//,'').replace(/\/$/,''))}</span></div><div class="teams"><h2 id="tn" role="status"></h2><div id="chips"></div><button type="button" class="go" id="go">Start the game</button><p>Click a team name to remove it.</p></div></div>`;$('go').onclick=()=>{H.ph='play';H.t0=Date.now();Game.wake();Game.boom();show();cast()};$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;kicks.add(b.dataset.i);T.delete(b.dataset.i);send('t/'+b.dataset.i,null);draw();cast()}};
 const setChips=()=>{const have=new Map([...$('chips').children].map(b=>[b.dataset.i,b]));for(const[i,b]of have)if(!T.has(i))b.remove();for(const t of T.values())if(!have.has(t.i)){const b=document.createElement('button');b.type='button';b.dataset.i=t.i;b.textContent=t.t;b.title='Remove this team';$('chips').append(b)}$('tn').textContent=T.size?T.size+(T.size>1?' teams are in':' team is in'):'Waiting for teams';$('go').disabled=!T.size;$('go').style.opacity=T.size?1:.4};
 let stageAt=-1;const race=()=>{const L=rows(),box=$('stagebox');let ol=box.querySelector('.race');if(!ol){box.innerHTML='<ol class="race"></ol>';ol=box.firstChild;stageAt=-1}
